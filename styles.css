@@ -56,7 +56,7 @@ h3 {
     line-height: 1.45;
 }
 
-h3 a, .resource-links a, .project-links a, .dated-entry a {
+h3 a, .resource-links a, .project-links a, .media-entry a {
     text-decoration: none;
 }
 
@@ -191,14 +191,9 @@ main > section + section {
     font-size: 0.875rem;
 }
 
-.project p + p, .entry-link {
+.project p + p {
     display: block;
     margin-top: 0.35rem;
-}
-
-.entry-link {
-    width: fit-content;
-    font-size: 0.9rem;
 }
 
 .project-links {
@@ -214,17 +209,45 @@ main > section + section {
     gap: 0.25rem;
 }
 
-.dated-entry {
+.media-entry {
     display: grid;
-    grid-template-columns: 3rem minmax(0, 1fr);
+    grid-template-columns: 9rem minmax(0, 1fr);
+    align-items: start;
     gap: 0.9rem;
     padding: 0.8rem;
 }
 
-.entry-date {
+.organization-entry {
+    grid-template-columns: 4rem minmax(0, 1fr);
+}
+
+.entry-image {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 0.4rem;
+    background: var(--paper);
     color: var(--muted);
-    font-size: 0.875rem;
-    font-variant-numeric: tabular-nums;
+    font-size: 0.75rem;
+    object-fit: contain;
+}
+
+.publication-image {
+    aspect-ratio: 3 / 2;
+}
+
+.organization-logo {
+    aspect-ratio: 1;
+    border: 0;
+}
+
+img.entry-image {
+    display: block;
+}
+
+.organization-entry h3 {
+    margin-bottom: 0.2rem;
 }
 
 .entry-content h3 {
@@ -421,10 +444,14 @@ main > section + section {
 }
 
 @media (max-width: 30rem) {
-    .dated-entry {
-        grid-template-columns: 1fr;
-        gap: 0.25rem;
+    .media-entry {
+        grid-template-columns: 5rem minmax(0, 1fr);
     }
+
+    .organization-entry {
+        grid-template-columns: 4rem minmax(0, 1fr);
+    }
+
 }
 
 @media (prefers-reduced-motion: reduce) {
