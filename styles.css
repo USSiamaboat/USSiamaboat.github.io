@@ -435,7 +435,7 @@ img.entry-image {
 @media (max-width: 42rem) {
     .project-grid {
         grid-template-columns: 1fr;
-        gap: 1.5rem;
+        gap: 2.5rem;
     }
 
     .project-image {
