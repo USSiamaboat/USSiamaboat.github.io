@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Online Bayesian Adaptation for World-Model-Based Control</title>
+<meta name="description" content="An online Bayesian adapter that keeps frozen world models useful when the systems they control change, built by the Michigan Data Science Team.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,300..700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #222222;
+    --ink-2: #555555;
+    --muted: #888888;
+    --rule: #e8e8e8;
+    --accent: #1155cc;
+    --button: #1f1f1f;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: #ffffff;
+    color: var(--ink);
+    font-family: "Noto Sans", sans-serif;
+    font-size: 17px;
+    line-height: 1.65;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .page { max-width: 920px; margin: 0 auto; padding: 0 16px; }
+
+  /* Header */
+  header { text-align: center; padding: 64px 0 36px; }
+  h1 {
+    font-size: clamp(30px, 5vw, 44px);
+    font-weight: 400;
+    line-height: 1.2;
+    margin: 0 0 8px;
+  }
+  .subtitle { font-size: clamp(18px, 2.6vw, 24px); font-weight: 300; color: var(--ink-2); margin: 0 0 28px; line-height: 1.35; }
+  .authors { margin: 0 auto 6px; max-width: 760px; font-size: 17px; line-height: 1.8; }
+  .authors .name { color: var(--accent); white-space: nowrap; }
+  .authors .lead::after { content: "*"; font-size: 0.75em; vertical-align: super; }
+  .affiliation { color: var(--ink); font-size: 15px; margin: 10px 0 2px; }
+  .note { color: var(--muted); font-size: 13px; margin: 0; }
+  .buttons { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+  .button {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 18px; border-radius: 999px;
+    background: var(--button); color: #fff; font-size: 15px;
+  }
+  .button:hover { background: #000; text-decoration: none; }
+  .button svg { width: 17px; height: 17px; fill: currentColor; }
+  .button.disabled { position: relative; background: #8f8f8f; color: #ffffff; cursor: not-allowed; user-select: none; }
+  .button.disabled:hover { background: #8f8f8f; }
+  .button.disabled::after {
+    content: attr(data-note); position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+    padding: 4px 10px; border-radius: 6px; background: var(--ink); color: #fff; font-size: 13px; white-space: nowrap;
+    opacity: 0; pointer-events: none; transition: opacity .15s;
+  }
+  .button.disabled:hover::after, .button.disabled:focus::after, .button.disabled.show::after { opacity: 1; }
+
+  /* Sections */
+  section { border-top: 1px solid var(--rule); padding: 44px 0 40px; }
+  h2 { color: var(--accent); font-size: 26px; font-weight: 400; text-align: center; margin: 0 0 22px; }
+  h3 { font-size: 19px; font-weight: 500; margin: 30px 0 8px; }
+  p { margin: 0 0 16px; }
+  .prose { max-width: 760px; margin: 0 auto; }
+  .prose p { text-align: justify; hyphens: auto; }
+  figure { margin: 26px auto 8px; text-align: center; }
+  figure img, figure video { display: block; width: 100%; height: auto; margin: 0 auto; }
+  figure.narrow img, figure.narrow video { max-width: 760px; }
+  figure.hero img { max-width: 760px; }
+  figcaption { max-width: 760px; margin: 12px auto 0; color: var(--ink-2); font-size: 15px; line-height: 1.55; text-align: left; }
+  figcaption b { color: var(--ink); font-weight: 600; }
+
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; max-width: 760px; margin: 0 auto; }
+  .pair figure { margin-top: 30px; }
+  .pair figcaption { margin-top: 8px; }
+  #acknowledgements .prose p { text-align: center; }
+  ul.method { padding-left: 20px; margin: 0 0 16px; }
+  ul.method li { margin-bottom: 8px; }
+
+  @media (max-width: 600px) {
+    header { padding-top: 40px; }
+    .pair { grid-template-columns: 1fr; }
+    .prose p { text-align: left; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <h1>Online Bayesian Adaptation for World-Model-Based Control</h1>
+  <p class="subtitle">An online layer for improving the robustness of world-model-based control systems to many failure types across many domains</p>
+  <p class="authors">
+    <span class="name lead">Jeffrey Lu</span>,&ensp;
+    <span class="name">Ruihan Cao</span>,&ensp;
+    <span class="name">Jessica Tian</span>,&ensp;
+    <span class="name">Astrid Wang</span>,&ensp;
+    <span class="name">Zehao Wang</span>,&ensp;
+    <span class="name">Jeff Wu</span>,&ensp;
+    <span class="name">Eric Xiang</span>,&ensp;
+    <span class="name">Gengyuan Zhang</span>
+  </p>
+  <p class="affiliation">Michigan Data Science Team, University of Michigan</p>
+  <p class="note">*Project lead</p>
+  <div class="buttons">
+    <a class="button" href="https://github.com/MichiganDataScienceTeam/F26-World-Models">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      Limited Public Release
+    </a>
+
+    <span class="button disabled" role="link" aria-disabled="true" tabindex="0" aria-label="Research Implementation, coming in a few weeks" data-note="Coming in a few weeks">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      Research Implementation
+    </span>
+  </div>
+</header>
+
+<section id="hero">
+  <figure class="hero">
+    <img src="static/walker.webp" width="1200" height="800" alt="Two walkers. Half a second in, every motor drops to half strength. The frozen walker falls and stays down; the walker with the adapter keeps walking.">
+    <figcaption>At 0.5 s, we simulate a motor undervoltage failure that persists for the rest of the episode. The video is shown at 0.5x speed to allow for closer inspection of walking gait.</figcaption>
+  </figure>
+</section>
+
+<section id="overview">
+  <h2>Overview</h2>
+  <div class="prose">
+    <p>
+      World models are trained on one version of a system and then deployed frozen, so changes to the system can cause significant degradation in prediction quality.
+      Our Bayesian adapter corrects a frozen model online by weighing simple hypotheses about what changed against recent data, with no retraining.
+      It works with any world model a planner can query. Our architecture was tested on simulated robots, a racing game, and Doom.
+    </p>
+  </div>
+  <figure class="narrow">
+    <img src="static/architecture.png" alt="Diagram. The planner samples command sequences. The adapter turns them into estimated actual actions, which the frozen world model rolls out. The adapter weighs every fault structure and change time by its evidence." width="1800" height="996">
+    <figcaption>The adapter scores each hypothesis about the change, together with when it began, by its evidence. The planner rolls out the frozen model on the adapter's estimate of the action that will actually be applied.</figcaption>
+  </figure>
+</section>
+
+<section id="results">
+  <h2>Results</h2>
+  <div class="prose">
+    <p>
+      Across 14 realistic faults in 4 worlds, the adapter recovers 34 points over the frozen model on average and comes within 2 points of an oracle that is told the exact fault.
+    </p>
+  </div>
+  <figure class="narrow">
+    <img src="static/headline.png" alt="Bar chart of score as a percentage of healthy for the walker, cheetah, race car and Doom. In every world the adapter scores far above the frozen world model and close to the oracle." width="1800" height="941">
+    <figcaption>Score as a percentage of healthy, averaged over each world's faults with 95% intervals.</figcaption>
+  </figure>
+  <div class="pair">
+    <figure>
+      <img src="static/paired.png" alt="Scatter plot of adapter score against frozen score for every seed and game. Most points lie above the diagonal." width="1100" height="1150">
+      <figcaption><b>Recovery is consistent.</b> The adapter beats the frozen model in 98 of the 110 paired seeds and games shown.</figcaption>
+    </figure>
+    <figure>
+      <img src="static/runtime.png" alt="Bar chart of the adapter update time in milliseconds: walker 7.8, cheetah 9.5, race car 5.9, Doom 4.7. Dashed lines mark the 60 Hz period of 16.7 ms and the 50 Hz period of 20 ms." width="1100" height="1150">
+      <figcaption><b>Fast enough for real time.</b> The median adapter update takes 5–10 ms on a laptop CPU, well inside a 60 Hz decision period.</figcaption>
+    </figure>
+  </div>
+  <div class="prose">
+    <h3>Late commands</h3>
+    <p>
+      Much to our surprise, <a href="https://arxiv.org/abs/2611.23620">Li et al. (2026)</a> appeared on arXiv after we had developed most of this method.
+      Their approach is similar to ours in that both adapt a frozen world model by correcting the actions it receives.
+      Their correction depends only on the current command, so it cannot represent a delay, while our adapter also learns timing from the last few commands.
+      With commands arriving 50 ms late, an adapter without timing, the closest match to their action model, scores below the frozen model in all three worlds we tested, and ours is at or near the healthy score.
+    </p>
+  </div>
+  <figure class="narrow">
+    <img src="static/timing.png" alt="Bar chart of score with commands 50 milliseconds late. Walker: frozen 74, adapter without timing 27, our adapter 100. Cheetah: 44, 34, 96. Race car: 100, 53, 101." width="1600" height="984">
+    <figcaption>Score with commands 50 ms late, as a percentage of the healthy score.</figcaption>
+  </figure>
+</section>
+
+<section id="videos">
+  <h2>More episodes</h2>
+  <figure class="narrow">
+    <video src="static/cheetah_latency.mp4" poster="static/cheetah_latency_poster.jpg" width="1280" height="400" controls muted loop playsinline aria-label="Two cheetahs after their commands start arriving 75 milliseconds late."></video>
+    <figcaption>Cheetah, commands arriving 75 ms late, video at 0.5x speed.</figcaption>
+  </figure>
+  <figure class="narrow">
+    <video src="static/car_brakes.mp4" poster="static/car_brakes_poster.jpg" width="1200" height="800" controls muted loop playsinline aria-label="Top-down view of a hairpin at Suzuka after the brakes fail. The frozen car runs off the road into the barrier; the car with the adapter stays on the road and exits ahead."></video>
+    <figcaption>Race car at Suzuka after its brakes drop to 40% strength. Each car's pass is started as it reaches the corner (the frozen car gets there 3 s later). The frozen model's car fails to account for the damaged brakes and runs off track. The adapter's car doesn't take the optimal line, but is much smoother and takes a better line in the next corner and gets a better exit. Video in real time.</figcaption>
+  </figure>
+</section>
+
+<section id="method">
+  <h2>Method</h2>
+  <div class="prose">
+    <h3>Setup</h3>
+    <p>Each world pairs a frozen world model with a sampling-based planner. The robots use the official pretrained TD-MPC2 checkpoints.</p>
+    <ul class="method">
+      <li><b>Worlds:</b> walker and cheetah from the DeepMind Control Suite, a racing game, and Doom deathmatch.</li>
+      <li><b>Faults:</b> weakened or fading motors, battery sag, offsets (a worn stick, a pulling steering rack), and command latency from 50 to 171 ms. Each fault starts mid-episode, and the adapter is never told about it.</li>
+      <li><b>Comparison:</b> the same planner with the frozen model alone, with the adapter, and with an oracle given the true fault.</li>
+    </ul>
+    <h3>Adapter</h3>
+    <p>The adapter models the actual action as a correction to the sent commands: a gain or mixing matrix, an offset, and delay taps on the last three commands.</p>
+    <ul class="method">
+      <li><b>Structures:</b> eight hypotheses, from no fault to the full correction. Each is a Bayesian linear regression on the frozen model's linearized prediction error, with Student-t noise so that single bad steps such as foot contacts do not dominate.</li>
+      <li><b>Change times:</b> each structure is fitted for the 20 most recent possible fault onsets, and every combination is weighted by its evidence. The simplest structure that explains the data wins, so a battery sag is learned as one number.</li>
+      <li><b>Output:</b> the planner rolls out the posterior-mean action. The adapter also reports its covariance, the probability of each fault kind, and one-step forecasts.</li>
+      <li><b>Tuning and speed:</b> noise levels are fitted once per world from healthy data, with nothing tuned per fault. One update takes 5–10 ms on a laptop CPU.</li>
+    </ul>
+    <h3>Evaluation</h3>
+    <p>
+      Scores are shown as a percentage of the healthy score, with 95% intervals.
+      Each robot fault uses 5 seeds, each Doom fault 20 games, and each car fault 4 circuits.
+    </p>
+  </div>
+</section>
+
+<section id="next">
+  <h2>Limitations and next steps</h2>
+  <div class="prose">
+    <ul class="method">
+      <li><b>More seeds:</b> robot results currently use 5 seeds per fault.</li>
+      <li><b>Calibration:</b> the cheetah's fault estimates are overconfident, and credible intervals are not quite where we want them to be.</li>
+      <li><b>Standard benchmarks:</b> we plan to report on the CaDM HalfCheetah protocol and the Real-World RL suite's perturbations, and to compare directly against Li et al. and online fine-tuning.</li>
+      <li><b>Hardware validation:</b> testing on a physical quadruped is in progress.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="acknowledgements">
+  <h2>Acknowledgements</h2>
+  <div class="prose">
+    <p>
+      This project would not have been possible without compute from
+      <a href="https://midas.umich.edu/">MIDAS</a>
+      and <a href="https://its.umich.edu/advanced-research-computing">U-M ARC High Performance Computing</a>.
+      The robot experiments build on the pretrained world models released with <a href="https://www.tdmpc2.com">TD-MPC2</a> and on the <a href="https://github.com/google-deepmind/dm_control">DeepMind Control Suite</a>.
+      The Doom experiments use <a href="https://vizdoom.farama.org">ViZDoom</a>, and the race car's engine and brakes use published vehicle parameters from <a href="https://commonroad.in.tum.de">CommonRoad</a>.
+    </p>
+    <p>
+      This project was run through the <a href="https://mdst.club">Michigan Data Science Team</a> in Fall 2026.
+    </p>
+  </div>
+</section>
+
+</div>
+<script>
+  document.querySelectorAll('.button.disabled').forEach(function (b) {
+    b.addEventListener('click', function (e) {
+      e.preventDefault();
+      b.classList.add('show');
+      clearTimeout(b._hide);
+      b._hide = setTimeout(function () { b.classList.remove('show'); }, 2000);
+    });
+  });
+</script>
+</body>
+</html>
