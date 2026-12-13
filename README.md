@@ -8,8 +8,8 @@ The main changes this time around are:
 - Cleaner experience overall
 
 At some point soon, I'd like to:
-- Finish making project pages
-- Figure out what I should put on my featured section (random stuff right now)
+- Finish making project pages (1.5/3)
+- ~~Figure out what I should put on my featured section~~
 
 Still overcommitted to alot of stuff so but I did get around to the redesign with 1 year :)
 
